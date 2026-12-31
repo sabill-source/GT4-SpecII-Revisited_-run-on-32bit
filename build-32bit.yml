@@ -1,0 +1,25 @@
+name: APK 32-bit
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pasang NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Ambil SDL
+        run: bash android/fetch-sdl.sh
+      - name: Build APK 32-bit
+        working-directory: android
+        run: bash gradlew assembleDebug -Pabis=armeabi-v7a
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-32bit
+          path: android/app/build/outputs/apk/debug/*.apk
