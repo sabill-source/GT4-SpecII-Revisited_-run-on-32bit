@@ -21,6 +21,10 @@ jobs:
         run: |
           sed -i "s/'-DGT4R_BUILD_TOOLS=OFF',/'-DGT3R_GLES=ON', '-DGT4R_BUILD_TOOLS=OFF',/" android/app/build.gradle
           grep -q "GT3R_GLES=ON" android/app/build.gradle
+      - name: Ganti nama paket
+        run: |
+          sed -i "s/applicationIdSuffix '.debug'/applicationIdSuffix '.gles'/" android/app/build.gradle
+          grep -q "applicationIdSuffix '.gles'" android/app/build.gradle
       - name: Ambil SDL
         run: bash android/fetch-sdl.sh
       - name: Build APK 32-bit
