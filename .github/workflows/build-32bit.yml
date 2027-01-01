@@ -14,6 +14,9 @@ jobs:
           java-version: '17'
       - name: Pasang NDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Perbaiki kode 32-bit
+        run: |
+          sed -i 's/^    return "";$/    constexpr bool arm64 = false; return "";/' src/gt4r/net/version_check.cpp
       - name: Ambil SDL
         run: bash android/fetch-sdl.sh
       - name: Build APK 32-bit
