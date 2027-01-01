@@ -17,6 +17,10 @@ jobs:
       - name: Perbaiki kode 32-bit
         run: |
           sed -i 's/^    return "";$/    constexpr bool arm64 = false; return "";/' src/gt4r/net/version_check.cpp
+      - name: Aktifkan OpenGL ES
+        run: |
+          sed -i "s/'-DGT4R_BUILD_TOOLS=OFF',/'-DGT3R_GLES=ON', '-DGT4R_BUILD_TOOLS=OFF',/" android/app/build.gradle
+          grep -q "GT3R_GLES=ON" android/app/build.gradle
       - name: Ambil SDL
         run: bash android/fetch-sdl.sh
       - name: Build APK 32-bit
@@ -24,5 +28,5 @@ jobs:
         run: bash gradlew assembleDebug -Pabis=armeabi-v7a
       - uses: actions/upload-artifact@v4
         with:
-          name: apk-32bit
+          name: apk-32bit-gles
           path: android/app/build/outputs/apk/debug/*.apk
