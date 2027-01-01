@@ -1,4 +1,4 @@
-name: APK armv7 Vulkan
+name: GT4 SpecII Revisited 32bit
 on: workflow_dispatch
 
 jobs:
