@@ -1,36 +1,34 @@
-name: APK 32-bit
+name: GT4 R-Spec Vulkan armv7
 on: workflow_dispatch
 
 jobs:
-  build:
-    runs-on: ubuntu-22.04
+  apk:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: sxdot/GT4-SpecII-Revisited
+          ref: v1.2.0-rc1
           submodules: recursive
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - name: Pasang NDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1"
+          distribution: zulu
+          java-version: 21
+      - name: Pasang NDK dan CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null || test -d "$ANDROID_HOME/ndk/27.0.12077973"
       - name: Perbaiki kode 32-bit
         run: |
           sed -i 's/^    return "";$/    constexpr bool arm64 = false; return "";/' src/gt4r/net/version_check.cpp
-      - name: Aktifkan OpenGL ES
+      - name: Nama aplikasi
         run: |
-          sed -i "s/'-DGT4R_BUILD_TOOLS=OFF',/'-DGT3R_GLES=ON', '-DGT4R_BUILD_TOOLS=OFF',/" android/app/build.gradle
-          grep -q "GT3R_GLES=ON" android/app/build.gradle
-      - name: Ganti nama paket
+          sed -i "s/applicationIdSuffix '.debug'/applicationIdSuffix '.vulkan'/" android/app/build.gradle
+          sed -i 's/GT4 R-Spec Debug/GT4 R-Spec Vulkan/' android/app/src/debug/res/values/strings.xml
+          grep -q "GT4 R-Spec Vulkan" android/app/src/debug/res/values/strings.xml
+      - name: Bangun APK
         run: |
-          sed -i "s/applicationIdSuffix '.debug'/applicationIdSuffix '.gles'/" android/app/build.gradle
-          grep -q "applicationIdSuffix '.gles'" android/app/build.gradle
-      - name: Ambil SDL
-        run: bash android/fetch-sdl.sh
-      - name: Build APK 32-bit
-        working-directory: android
-        run: bash gradlew assembleDebug -Pabis=armeabi-v7a
+          sh android/fetch-sdl.sh
+          cd android && ./gradlew assembleDebug -Pabis=armeabi-v7a
       - uses: actions/upload-artifact@v4
         with:
-          name: apk-32bit-gles
+          name: GT4-R-Spec-Vulkan
           path: android/app/build/outputs/apk/debug/*.apk
